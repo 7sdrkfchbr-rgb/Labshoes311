@@ -16,9 +16,16 @@ from motor.motor_asyncio import AsyncIOMotorClient
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
 
-mongo_url = os.environ["MONGO_URL"]
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ["DB_NAME"]]
+MONGO_URL = os.environ.get("MONGO_URL")
+DB_NAME = os.environ.get("DB_NAME")
+
+
+if not MONGO_URL or not DB_NAME:
+    raise Exception("❌ Variables .env manquantes (MONGO_URL / DB_NAME)")
+
+
+client = AsyncIOMotorClient(MONGO_URL)
+db = client[DB_NAME]
 
 
 # ---------- APP ----------
@@ -111,9 +118,16 @@ async def get_booking(booking_id: str):
 # ---------- SERVICES ----------
 @api_router.get("/services")
 async def get_services():
-    return {"services": []}
+    return {
+        "services": [
+            {"id": "quick_clean", "price": 10},
+            {"id": "deep_clean", "price": 15},
+            {"id": "ultimate_restore", "price": 20}
+        ]
+    }
 
 
+# ---------- APP ----------
 app.include_router(api_router)
 
 app.add_middleware(
